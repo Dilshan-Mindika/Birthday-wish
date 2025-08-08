@@ -98,31 +98,34 @@ drawParticles();
 // Add this code to script2.js (game page)
 function initializeAudio() {
     const musica = document.getElementById("musica");
-    
+    if (!musica) {
+        return;
+    }
+
     // Retrieve the saved playback time
     const savedTime = localStorage.getItem('audioTime');
     if (savedTime) {
         musica.currentTime = parseFloat(savedTime);
     }
-    
+
     // Save the playback time periodically
     setInterval(() => {
         localStorage.setItem('audioTime', musica.currentTime);
     }, 1000);
-    
+
     // Handle the end of the song
     musica.addEventListener('ended', function() {
         musica.currentTime = 0;
         musica.play();
     });
-    
+
     // Attempt to play
     document.addEventListener("click", function() {
         musica.play().catch(function(error) {
             console.log("Error playing audio:", error);
         });
     }, { once: true });
-    
+
     musica.play().catch(function(error) {
         console.log("Autoplay blocked:", error);
     });
@@ -133,5 +136,7 @@ document.addEventListener("DOMContentLoaded", initializeAudio);
 // Before the page closes or the user navigates away
 window.addEventListener('beforeunload', function() {
     const musica = document.getElementById("musica");
-    localStorage.setItem('audioTime', musica.currentTime);
+    if (musica) {
+        localStorage.setItem('audioTime', musica.currentTime);
+    }
 });
